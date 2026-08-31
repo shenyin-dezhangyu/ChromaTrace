@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>颜色本色还原工具</title>
+    <style>
+        /* ---------- 全局重置 ---------- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, system-ui, -apple-system, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            max-width: 640px;
+            width: 100%;
+            border-radius: 28px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.10), 0 8px 20px rgba(0, 0, 0, 0.04);
+            padding: 36px 40px 42px;
+            transition: all 0.2s;
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 600;
+            color: #1a1a2e;
+            letter-spacing: -0.3px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h1 small {
+            font-size: 14px;
+            font-weight: 400;
+            color: #888;
+            letter-spacing: 0;
+            margin-left: 4px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+            margin-bottom: 28px;
+            border-left: 4px solid #6366f1;
+            padding-left: 16px;
+            background: #f8f9fc;
+            border-radius: 0 8px 8px 0;
+            line-height: 1.6;
+        }
+
+        /* ---------- 输入区域 ---------- */
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 24px;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group label .badge {
+            font-size: 11px;
+            background: #e5e7eb;
+            color: #4b5563;
+            padding: 0 10px;
+            border-radius: 12px;
+            line-height: 20px;
+            font-weight: 400;
+        }
+
+        .color-input-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-input-row input[type="color"] {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 2px;
+            background: #fff;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: border-color 0.2s;
+        }
+
+        .color-input-row input[type="color"]:hover,
+        .color-input-row input[type="color"]:focus {
+            border-color: #6366f1;
+        }
+
+        .color-input-row input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 15px;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            background: #fafbfc;
+            color: #1a1a2e;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .color-input-row input[type="text"]:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+            outline: none;
+            background: #fff;
+        }
+
+        .color-input-row input[type="text"].error {
+            border-color: #ef4444;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.10);
+            background: #fef2f2;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #9ca3af;
+            padding-left: 54px;
+            margin-top: 2px;
+        }
+
+        /* ---------- 操作按钮 ---------- */
+        .action-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 32px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: #6366f1;
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.30);
+        }
+        .btn-primary:hover {
+            background: #4f46e5;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* ---------- 结果区域 ---------- */
+        .result-area {
+            background: #fafbfc;
+            border-radius: 18px;
+            padding: 24px 28px;
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-area.has-result {
+            border-color: #6366f1;
+            background: #f8f9ff;
+        }
+
+        .result-placeholder {
+            color: #9ca3af;
+            font-size: 15px;
+            text-align: center;
+            padding: 12px 0;
+        }
+
+        .result-content {
+            display: none;
+            flex-direction: row;
+            align-items: center;
+            gap: 28px;
+            flex-wrap: wrap;
+        }
+
+        .result-content.active {
+            display: flex;
+        }
+
+        .color-swatch {
+            width: 80px;
+            height: 80px;
+            border-radius: 18px;
+            border: 3px solid #e5e7eb;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: border-color 0.3s;
+        }
+
+        .result-details {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .result-details .hex-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .result-details .hex-code {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            color: #1a1a2e;
+            letter-spacing: 1px;
+        }
+
+        .result-details .hex-code .hash {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .result-details .meta-grid {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 4px 28px;
+            margin-top: 8px;
+        }
+
+        .result-details .meta-item {
+            font-size: 14px;
+            color: #4b5563;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-details .meta-item .label {
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .result-details .meta-item .value {
+            font-weight: 600;
+            color: #1a1a2e;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+
+        .result-details .meta-item .value.alpha-val {
+            color: #6366f1;
+        }
+
+        .btn-copy {
+            background: none;
+            border: none;
+            color: #6366f1;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 4px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-copy:hover {
+            background: rgba(99, 102, 241, 0.10);
+        }
+        .btn-copy.copied {
+            color: #10b981;
+        }
+
+        /* ---------- 错误提示 ---------- */
+        .error-msg {
+            color: #ef4444;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: #fef2f2;
+            border-radius: 10px;
+            border-left: 4px solid #ef4444;
+            display: none;
+        }
+        .error-msg.show {
+            display: block;
+        }
+
+        /* ---------- 响应式 ---------- */
+        @media (max-width: 580px) {
+            .container {
+                padding: 24px 18px 28px;
+                border-radius: 20px;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .input-group label .badge {
+                font-size: 10px;
+                padding: 0 8px;
+            }
+
+            .color-input-row input[type="color"] {
+                width: 38px;
+                height: 38px;
+            }
+
+            .color-input-row input[type="text"] {
+                font-size: 13px;
+                padding: 8px 10px;
+            }
+
+            .input-hint {
+                padding-left: 48px;
+                font-size: 11px;
+            }
+
+            .action-row {
+                flex-direction: column;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 15px;
+                flex: none;
+            }
+
+            .result-area {
+                padding: 18px 16px;
+            }
+
+            .result-content {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 16px;
+            }
+
+            .color-swatch {
+                width: 64px;
+                height: 64px;
+                align-self: center;
+            }
+
+            .result-details .hex-code {
+                font-size: 22px;
+            }
+
+            .result-details .meta-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 2px 12px;
+            }
+
+            .result-details .meta-item {
+                font-size: 13px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+            .subtitle {
+                font-size: 13px;
+                padding-left: 12px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .container {
+                padding: 16px 12px 20px;
+            }
+            .result-details .hex-code {
+                font-size: 19px;
+            }
+            .color-swatch {
+                width: 52px;
+                height: 52px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 标题 -->
+        <h1>
+            🎨 本色还原
+            <small>decontaminate</small>
+        </h1>
+        <div class="subtitle">
+            从背景色中剥离透明度污染，还原颜色的「本色」&nbsp;·&nbsp;自动选取饱和度最高的解
+        </div>
+
+        <!-- 输入区 -->
+        <div class="input-grid">
+            <div class="input-group">
+                <label>
+                    被污染的颜色
+                    <span class="badge">混合色</span>
+                </label>
+                <div class="color-input-row">
+                    <input type="color" id="mixedColorPicker" value="#4a6fa5" />
+                    <input type="text" id="mixedColorInput" value="#4A6FA5" placeholder="#RRGGBB" maxlength="7" spellcheck="false" />
+                </div>
+                <div class="input-hint">例如 #4A6FA5 或 4A6FA5</div>
+            </div>
+
+            <div class="input-group">
+                <label>
+                    背景颜色
+                    <span class="badge">底色</span>
+                </label>
+                <div class="color-input-row">
+                    <input type="color" id="bgColorPicker" value="#f0f0f0" />
+                    <input type="text" id="bgColorInput" value="#F0F0F0" placeholder="#RRGGBB" maxlength="7" spellcheck="false" />
+                </div>
+                <div class="input-hint">例如 #F0F0F0 或 F0F0F0</div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-row">
+            <button class="btn btn-primary" id="restoreBtn">✨ 还原本色</button>
+            <button class="btn btn-secondary" id="swapBtn">⇄ 交换颜色</button>
+        </div>
+
+        <!-- 错误信息 -->
+        <div class="error-msg" id="errorMsg"></div>
+
+        <!-- 结果区域 -->
+        <div class="result-area" id="resultArea">
+            <div class="result-placeholder" id="placeholder">
+                输入颜色后点击「还原本色」
+            </div>
+
+            <div class="result-content" id="resultContent">
+                <div class="color-swatch" id="resultSwatch" style="background:#888;"></div>
+                <div class="result-details">
+                    <div class="hex-row">
+                        <span class="hex-code" id="resultHex"><span class="hash">#</span>RRGGBB</span>
+                        <button class="btn-copy" id="copyBtn">📋 复制</button>
+                    </div>
+                    <div class="meta-grid">
+                        <div class="meta-item">
+                            <span class="label">透明度 α</span>
+                            <span class="value alpha-val" id="resultAlpha">0.000</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="label">饱和度</span>
+                            <span class="value" id="resultSaturation">0.00%</span>
+                        </div>
+                        <div class="meta-item" style="grid-column: 1 / -1; color:#9ca3af; font-size:13px;">
+                            <span>在 1000 个候选解中选取</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ---------- DOM 引用 ----------
+            const mixedPicker = document.getElementById('mixedColorPicker');
+            const mixedInput = document.getElementById('mixedColorInput');
+            const bgPicker = document.getElementById('bgColorPicker');
+            const bgInput = document.getElementById('bgColorInput');
+            const restoreBtn = document.getElementById('restoreBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            const resultArea = document.getElementById('resultArea');
+            const placeholder = document.getElementById('placeholder');
+            const resultContent = document.getElementById('resultContent');
+            const resultSwatch = document.getElementById('resultSwatch');
+            const resultHex = document.getElementById('resultHex');
+            const resultAlpha = document.getElementById('resultAlpha');
+            const resultSaturation = document.getElementById('resultSaturation');
+            const copyBtn = document.getElementById('copyBtn');
+
+            // ---------- 工具函数 ----------
+            function parseHexColor(hex) {
+                if (!hex) return null;
+                let s = hex.trim();
+                // 去掉 # 前缀
+                if (s.startsWith('#')) s = s.slice(1);
+                // 去掉可能存在的空格
+                s = s.replace(/\s/g, '');
+                if (s.length === 3) {
+                    // 简写 #RGB -> #RRGGBB
+                    s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+                }
+                if (s.length !== 6) return null;
+                // 检查是否都是十六进制字符
+                if (!/^[0-9A-Fa-f]{6}$/.test(s)) return null;
+                const r = parseInt(s.slice(0, 2), 16);
+                const g = parseInt(s.slice(2, 4), 16);
+                const b = parseInt(s.slice(4, 6), 16);
+                if (isNaN(r) || isNaN(g) || isNaN(b)) return null;
+                return { r, g, b };
+            }
+
+            function toHex(r, g, b) {
+                const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+                const c = (v) => clamp(v).toString(16).toUpperCase().padStart(2, '0');
+                return '#' + c(r) + c(g) + c(b);
+            }
+
+            function formatHexDisplay(hexStr) {
+                if (!hexStr) return '#RRGGBB';
+                let s = hexStr.trim();
+                if (!s.startsWith('#')) s = '#' + s;
+                return s.toUpperCase();
+            }
+
+            function rgbToSaturation(r, g, b) {
+                const max = Math.max(r, g, b);
+                const min = Math.min(r, g, b);
+                if (max === 0) return 0;
+                return (max - min) / max;
+            }
+
+            function rgbToSaturationPercent(r, g, b) {
+                return (rgbToSaturation(r, g, b) * 100).toFixed(1) + '%';
+            }
+
+            // ---------- 核心算法 ----------
+            function restoreColor(mixedHex, bgHex) {
+                const mixed = parseHexColor(mixedHex);
+                const bg = parseHexColor(bgHex);
+                if (!mixed) return { error: '被污染的颜色格式无效，请使用 #RRGGBB 或 RRGGBB' };
+                if (!bg) return { error: '背景颜色格式无效，请使用 #RRGGBB 或 RRGGBB' };
+
+                const mr = mixed.r,
+                    mg = mixed.g,
+                    mb = mixed.b;
+                const br = bg.r,
+                    bgG = bg.g,
+                    bb = bg.b;
+
+                // 如果混合色与背景色完全相同，本色即为背景色，alpha 任意
+                if (mr === br && mg === bgG && mb === bb) {
+                    return {
+                        r: br,
+                        g: bgG,
+                        b: bb,
+                        alpha: 1.0,
+                        saturation: rgbToSaturation(br, bgG, bb),
+                        isTrivial: true
+                    };
+                }
+
+                let bestR = 0,
+                    bestG = 0,
+                    bestB = 0;
+                let bestAlpha = 0;
+                let bestSaturation = -1;
+                let found = false;
+
+                // 步长 0.001，从 0.001 到 1.000，共 1000 个候选
+                const step = 0.001;
+                const epsilon = 1e-9;
+
+                for (let alpha = step; alpha <= 1.0 + epsilon; alpha += step) {
+                    const a = Math.min(alpha, 1.0);
+                    if (a < epsilon) continue;
+
+                    // 计算前景色: C_fg = C_bg + (C_mixed - C_bg) / alpha
+                    let r = br + (mr - br) / a;
+                    let g = bgG + (mg - bgG) / a;
+                    let b = bb + (mb - bb) / a;
+
+                    // 检查是否在有效范围内 [0, 255]
+                    if (r < -0.5 || r > 255.5 || g < -0.5 || g > 255.5 || b < -0.5 || b > 255.5) {
+                        continue;
+                    }
+
+                    // 四舍五入到整数
+                    const ri = Math.round(r);
+                    const gi = Math.round(g);
+                    const bi = Math.round(b);
+
+                    // 再次检查四舍五入后是否在范围内
+                    if (ri < 0 || ri > 255 || gi < 0 || gi > 255 || bi < 0 || bi > 255) {
+                        continue;
+                    }
+
+                    // 计算饱和度
+                    const sat = rgbToSaturation(ri, gi, bi);
+                    if (sat > bestSaturation) {
+                        bestSaturation = sat;
+                        bestR = ri;
+                        bestG = gi;
+                        bestB = bi;
+                        bestAlpha = a;
+                        found = true;
+                    }
+                }
+
+                if (!found) {
+                    return { error: '未找到有效的还原结果，请检查输入颜色是否合理。' };
+                }
+
+                return {
+                    r: bestR,
+                    g: bestG,
+                    b: bestB,
+                    alpha: bestAlpha,
+                    saturation: bestSaturation,
+                    isTrivial: false
+                };
+            }
+
+            // ---------- UI 更新 ----------
+            function showError(msg) {
+                errorMsg.textContent = msg;
+                errorMsg.classList.add('show');
+                resultContent.classList.remove('active');
+                placeholder.style.display = 'block';
+                resultArea.classList.remove('has-result');
+            }
+
+            function hideError() {
+                errorMsg.classList.remove('show');
+            }
+
+            function displayResult(result) {
+                hideError();
+
+                if (result.error) {
+                    showError(result.error);
+                    return;
+                }
+
+                const hex = toHex(result.r, result.g, result.b);
+                const displayHex = formatHexDisplay(hex);
+
+                // 更新颜色块
+                resultSwatch.style.background = hex;
+
+                // 更新十六进制码
+                resultHex.innerHTML = `<span class="hash">#</span>${hex.slice(1)}`;
+
+                // 更新透明度
+                resultAlpha.textContent = result.alpha.toFixed(3);
+
+                // 更新饱和度
+                const satPercent = (result.saturation * 100).toFixed(1);
+                resultSaturation.textContent = satPercent + '%';
+
+                // 显示结果
+                placeholder.style.display = 'none';
+                resultContent.classList.add('active');
+                resultArea.classList.add('has-result');
+
+                // 存储当前 hex 用于复制
+                resultHex.dataset.fullHex = hex;
+            }
+
+            // ---------- 主要操作 ----------
+            function doRestore() {
+                const mixedVal = mixedInput.value.trim() || mixedPicker.value;
+                const bgVal = bgInput.value.trim() || bgPicker.value;
+
+                // 同步 color picker 与 text input
+                const parsedMixed = parseHexColor(mixedVal);
+                const parsedBg = parseHexColor(bgVal);
+
+                if (parsedMixed) {
+                    const hex = toHex(parsedMixed.r, parsedMixed.g, parsedMixed.b);
+                    mixedPicker.value = hex;
+                    mixedInput.value = formatHexDisplay(hex);
+                    mixedInput.classList.remove('error');
+                } else {
+                    mixedInput.classList.add('error');
+                }
+
+                if (parsedBg) {
+                    const hex = toHex(parsedBg.r, parsedBg.g, parsedBg.b);
+                    bgPicker.value = hex;
+                    bgInput.value = formatHexDisplay(hex);
+                    bgInput.classList.remove('error');
+                } else {
+                    bgInput.classList.add('error');
+                }
+
+                if (!parsedMixed || !parsedBg) {
+                    showError('请正确输入两个十六进制颜色码（#RRGGBB 或 RRGGBB）');
+                    return;
+                }
+
+                const result = restoreColor(mixedVal, bgVal);
+                displayResult(result);
+            }
+
+            // ---------- 同步颜色选择器与输入框 ----------
+            function syncPickerToInput(picker, input) {
+                const val = picker.value;
+                const parsed = parseHexColor(val);
+                if (parsed) {
+                    const hex = toHex(parsed.r, parsed.g, parsed.b);
+                    input.value = formatHexDisplay(hex);
+                    input.classList.remove('error');
+                }
+            }
+
+            function syncInputToPicker(input, picker) {
+                const val = input.value.trim();
+                const parsed = parseHexColor(val);
+                if (parsed) {
+                    const hex = toHex(parsed.r, parsed.g, parsed.b);
+                    picker.value = hex;
+                    input.value = formatHexDisplay(hex);
+                    input.classList.remove('error');
+                } else {
+                    // 不自动修正，让用户知道有错误
+                    input.classList.add('error');
+                }
+            }
+
+            mixedPicker.addEventListener('input', function() {
+                syncPickerToInput(mixedPicker, mixedInput);
+                hideError();
+            });
+
+            mixedInput.addEventListener('blur', function() {
+                syncInputToPicker(mixedInput, mixedPicker);
+                hideError();
+            });
+
+            mixedInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    syncInputToPicker(mixedInput, mixedPicker);
+                    doRestore();
+                }
+            });
+
+            bgPicker.addEventListener('input', function() {
+                syncPickerToInput(bgPicker, bgInput);
+                hideError();
+            });
+
+            bgInput.addEventListener('blur', function() {
+                syncInputToPicker(bgInput, bgPicker);
+                hideError();
+            });
+
+            bgInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    syncInputToPicker(bgInput, bgPicker);
+                    doRestore();
+                }
+            });
+
+            // ---------- 交换颜色 ----------
+            swapBtn.addEventListener('click', function() {
+                const mixedVal = mixedInput.value.trim();
+                const bgVal = bgInput.value.trim();
+
+                const mixedParsed = parseHexColor(mixedVal);
+                const bgParsed = parseHexColor(bgVal);
+
+                if (mixedParsed) {
+                    const hex = toHex(mixedParsed.r, mixedParsed.g, mixedParsed.b);
+                    bgPicker.value = hex;
+                    bgInput.value = formatHexDisplay(hex);
+                    bgInput.classList.remove('error');
+                } else {
+                    bgInput.value = mixedVal;
+                }
+
+                if (bgParsed) {
+                    const hex = toHex(bgParsed.r, bgParsed.g, bgParsed.b);
+                    mixedPicker.value = hex;
+                    mixedInput.value = formatHexDisplay(hex);
+                    mixedInput.classList.remove('error');
+                } else {
+                    mixedInput.value = bgVal;
+                }
+
+                hideError();
+                doRestore();
+            });
+
+            // ---------- 复制 ----------
+            copyBtn.addEventListener('click', function() {
+                const fullHex = resultHex.dataset.fullHex;
+                if (!fullHex) return;
+                navigator.clipboard.writeText(fullHex).then(() => {
+                    copyBtn.textContent = '✅ 已复制';
+                    copyBtn.classList.add('copied');
+                    setTimeout(() => {
+                        copyBtn.textContent = '📋 复制';
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                }).catch(() => {
+                    // 降级方案
+                    const textarea = document.createElement('textarea');
+                    textarea.value = fullHex;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    copyBtn.textContent = '✅ 已复制';
+                    copyBtn.classList.add('copied');
+                    setTimeout(() => {
+                        copyBtn.textContent = '📋 复制';
+                        copyBtn.classList.remove('copied');
+                    }, 2000);
+                });
+            });
+
+            // ---------- 快捷键 ----------
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    doRestore();
+                }
+            });
+
+            // ---------- 初始加载自动还原 ----------
+            restoreBtn.addEventListener('click', doRestore);
+
+            // 页面加载完成后自动执行一次
+            window.addEventListener('load', function() {
+                // 确保 picker 与 input 同步
+                syncPickerToInput(mixedPicker, mixedInput);
+                syncPickerToInput(bgPicker, bgInput);
+                // 延迟执行以让 UI 渲染完成
+                setTimeout(doRestore, 100);
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
